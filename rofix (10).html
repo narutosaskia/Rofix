@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rofix Shop | أناقة عصرية</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #111111;
+            --accent: #D4AF37; 
+            --accent-hover: #b5952f;
+            --bg-color: #F8F9FA;
+            --text-color: #333333;
+            --white: #FFFFFF;
+            --whatsapp: #25D366;
+            --success: #28a745;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .loader-wrapper {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--white); display: flex; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 0.5s ease;
+        }
+        .loader {
+            border: 4px solid #f3f3f3; border-top: 4px solid var(--accent);
+            border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .navbar { background: var(--white); position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); padding: 1rem 0; }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 5%; }
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--primary); text-decoration: none; }
+        .logo span { color: var(--accent); }
+        .search-box { position: relative; width: 300px; }
+        .search-box input { width: 100%; padding: 10px 40px 10px 15px; border: 1px solid #ddd; border-radius: 25px; outline: none; font-family: 'Tajawal'; }
+        .search-box i { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #888; }
+        .menu-icon { font-size: 1.5rem; cursor: pointer; color: var(--primary); }
+
+        .sidebar { position: fixed; right: -300px; top: 0; width: 280px; height: 100%; background: var(--white); z-index: 1000; transition: 0.4s; padding: 2rem; box-shadow: -5px 0 15px rgba(0,0,0,0.1); }
+        .sidebar.active { right: 0; }
+        .sidebar-menu { list-style: none; margin-top: 2rem; }
+        .sidebar-menu li { margin-bottom: 1.2rem; }
+        .sidebar-menu a { text-decoration: none; color: var(--text-color); display: flex; align-items: center; gap: 10px; font-weight: 500; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+        .overlay.active { display: block; }
+
+        .hero { height: 45vh; background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070') center/cover; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--white); }
+        .btn-primary { background: var(--accent); color: var(--white); padding: 12px 35px; text-decoration: none; border-radius: 30px; font-weight: bold; transition: 0.3s; }
+
+        .products-section { max-width: 1200px; margin: 3rem auto; padding: 0 5%; }
+        .section-title { text-align: center; margin-bottom: 2.5rem; font-size: 2rem; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2rem; }
+        .product-card { background: var(--white); border-radius: 15px; overflow: hidden; box-shadow: var(--shadow); position: relative; transition: 0.3s; }
+        .product-card:hover { transform: translateY(-8px); }
+        .product-img { width: 100%; height: 320px; object-fit: cover; }
+        .product-info { padding: 1.5rem; text-align: center; }
+        .product-price { font-weight: bold; color: var(--accent); margin: 10px 0; font-size: 1.3rem; }
+        .btn-buy { width: 100%; padding: 12px; border: none; background: var(--primary); color: var(--white); border-radius: 8px; cursor: pointer; font-weight: 600; font-family: 'Tajawal'; transition: 0.3s; }
+        .badge { position: absolute; top: 12px; right: 12px; background: var(--accent); color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; z-index: 5; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 2000; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .modal.active { opacity: 1; pointer-events: all; }
+        .modal-content { background: var(--white); padding: 2rem; border-radius: 20px; max-width: 450px; width: 92%; max-height: 90vh; overflow-y: auto; text-align: center; position: relative; }
+        .close-modal { position: absolute; top: 15px; left: 15px; cursor: pointer; font-size: 1.4rem; color: #999; z-index: 10; }
+        
+        .slider-wrapper { position: relative; width: 100%; margin-bottom: 15px; overflow: hidden; border-radius: 15px; }
+        .slides { display: flex; transition: transform 0.4s ease-in-out; width: 100%; }
+        .slide-img { min-width: 100%; height: 300px; object-fit: cover; }
+        
+        .slider-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; }
+        .dot { width: 10px; height: 10px; background: #ddd; border-radius: 50%; cursor: pointer; transition: 0.3s; }
+        .dot.active { background: var(--accent); width: 25px; border-radius: 5px; }
+
+        /* استايل الوصف الجديد */
+        .modal-desc { color: #666; font-size: 0.9rem; margin-top: 8px; line-height: 1.5; padding: 0 10px; }
+
+        .order-form { margin-top: 15px; text-align: right; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.85rem; color: var(--primary); }
+        .input-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-family: 'Tajawal'; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--accent); }
+
+        .size-selector { margin: 15px 0; }
+        .size-selector p { margin-bottom: 10px; font-weight: bold; font-size: 0.9rem; }
+        .sizes { display: flex; justify-content: center; gap: 8px; }
+        .size-btn { width: 42px; height: 42px; border: 2px solid #eee; border-radius: 10px; background: none; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Tajawal'; }
+        .size-btn.selected { border-color: var(--accent); background: var(--accent); color: white; }
+        
+        .delivery-status { color: var(--success); font-weight: bold; margin-bottom: 10px; font-size: 0.9rem; }
+        .btn-whatsapp { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--whatsapp); color: white; text-decoration: none; padding: 14px; border-radius: 12px; font-weight: bold; margin-top: 10px; transition: 0.3s; }
+
+        footer { background: var(--primary); color: white; text-align: center; padding: 2rem; margin-top: 4rem; }
+        .social-icons a { color: white; margin: 0 15px; font-size: 1.6rem; }
+
+        @media (max-width: 768px) { .search-box { width: 140px; } .hero-content h1 { font-size: 2rem; } }
+    </style>
+</head>
+<body>
+
+    <div class="loader-wrapper" id="loader"><div class="loader"></div></div>
+    <div class="overlay" id="overlay"></div>
+    
+    <aside class="sidebar" id="sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>القائمة</h3>
+            <i class="fas fa-times close-btn" onclick="closeSidebar()"></i>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" onclick="closeSidebar()"><i class="fas fa-home"></i> الرئيسية</a></li>
+            <li><a href="mailto:youssefarahbi82@gmail.com"><i class="fas fa-envelope"></i> اتصل بنا</a></li>
+        </ul>
+    </aside>
+
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="menu-icon" id="openSidebar"><i class="fas fa-bars"></i></div>
+            <a href="#" class="logo">ROFIX <span>SHOP</span></a>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="ابحث عن منتج...">
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>أناقتك، هويتنا الخاصة</h1>
+            <p>تشكيلة مختارة من أرقى الملابس بجودة عالية</p><br>
+            <a href="#products" class="btn-primary">اكتشف المجموعة</a>
+        </div>
+    </section>
+
+    <section class="products-section" id="products">
+        <h2 class="section-title">الأكثر مبيعاً</h2>
+        <div class="products-grid" id="productsGrid"></div>
+    </section>
+
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <i class="fas fa-times close-modal" id="closeModal"></i>
+            
+            <div class="slider-wrapper">
+                <div class="slides" id="slides"></div>
+            </div>
+            <div class="slider-dots" id="sliderDots"></div>
+
+            <h3 id="modalTitle"></h3>
+            <p class="modal-desc" id="modalDescription"></p>
+            
+            <div class="delivery-status" style="margin-top: 15px;">حالة التوصيل: متوفرة الآن ✅</div>
+
+            <div class="size-selector">
+                <p>اختر المقاس:</p>
+                <div class="sizes">
+                    <button class="size-btn" onclick="selectSize(this)">S</button>
+                    <button class="size-btn" onclick="selectSize(this)">M</button>
+                    <button class="size-btn" onclick="selectSize(this)">L</button>
+                    <button class="size-btn" onclick="selectSize(this)">XL</button>
+                </div>
+            </div>
+
+            <div class="order-form">
+                <div class="input-group">
+                    <label>الاسم الكامل:</label>
+                    <input type="text" id="custName" placeholder="أدخل اسمك الكامل">
+                </div>
+                <div class="input-group">
+                    <label>المدينة:</label>
+                    <input type="text" id="custCity" placeholder="مثال: الدار البيضاء">
+                </div>
+                <div class="input-group">
+                    <label>رقم الهاتف:</label>
+                    <input type="tel" id="custPhone" placeholder="06XXXXXXXX">
+                </div>
+            </div>
+
+            <div id="modalPrice" style="margin: 10px 0;"></div>
+            
+            <a href="javascript:void(0)" onclick="sendOrder()" class="btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> تأكيد الطلب عبر واتساب
+            </a>
+        </div>
+    </div>
+
+    <footer>
+        <div class="social-icons">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+        <p style="margin-top: 15px;">جميع الحقوق محفوظة لدى Rofix Shop 2026 &copy;</p>
+    </footer>
+
+    <script>
+        // تحديث المصفوفة بإضافة نبذة لكل منتج
+        const products = [
+            { 
+                id: 1, name: "عباية ملكية سوداء", price: 450, badge: "جديد", 
+                description: "تصميم ملكي فاخر بقماش عالي الجودة يناسب جميع المناسبات الرسمية واليومية.",
+                images: [
+                    "https://www.aya.app/cdn/shop/files/6E9B4EA1-89DE-4FFD-AB48-442D8F023B4C.jpg?v=1769608329&width=400",
+                    "https://www.aya.app/cdn/shop/files/5FB3F860-01A5-4FF2-A566-57C1691FD71D.jpg?v=1770539809&width=400",
+                    "https://images.unsplash.com/photo-1563630424018-95c239360c61?w=500"
+                ]
+            },
+            { 
+                id: 2, name: "بدلة رجالية إيطالية", price: 1200, badge: "تخفيض", 
+                description: "قصة إيطالية عصرية بلمسات كلاسيكية، مثالية لرجال الأعمال والباحثين عن التميز.",
+                images: [
+                    "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=500",
+                    "https://images.unsplash.com/photo-1594932224010-3796677f5255?w=500",
+                    "https://images.unsplash.com/photo-1598454047040-545b97cb0f4a?w=500"
+                ]
+            },
+            { 
+                id: 3, name: "فستان سهرة ذهبي", price: 890, badge: null, 
+                description: "تألقي كالنجمة في سهراتك مع هذا الفستان الذهبي المطرز يدوياً بأرقى الخيوط.",
+                images: [
+                    "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?w=500",
+                    "https://images.unsplash.com/photo-1568252542512-9fe8fe9c87bb?w=500",
+                    "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"
+                ]
+            },
+            { 
+                id: 4, name: "قميص صيفي كاجوال", price: 180, badge: "جديد", 
+                description: "قميص قطني خفيف ومريح جداً، مثالي للأجواء الصيفية والخرجات اليومية الهادئة.",
+                images: [
+                    "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=500",
+                    "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500",
+                    "https://images.unsplash.com/photo-1603252109303-2751441dd15e?w=500"
+                ]
+            },
+            { 
+                id: 5, name: "جاكيت جلد عصري", price: 550, badge: null, 
+                description: "جاكيت جلد أصلي يوفر لك الدفء والأناقة في آن واحد بلمسات شبابية مبتكرة.",
+                images: [
+                    "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500",
+                    "https://images.unsplash.com/photo-1521223890158-f9f7c3d5d50d?w=500",
+                    "https://images.unsplash.com/photo-1495105787522-5334e3ffa0ef?w=500"
+                ]
+            },
+            { 
+                id: 6, name: "ثوب مطرز كلاسيك", price: 320, badge: "تخفيض", 
+                description: "ثوب تقليدي بلمسة عصرية وتطريز دقيق يعكس رقي الذوق العربي الأصيل.",
+                images: [
+                    "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500",
+                    "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=500",
+                    "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=500"
+                ]
+            }
+        ];
+
+        let selectedSize = "";
+        let currentProduct = null;
+        let currentSlide = 0;
+        const PHONE_NUMBER = "212647275474"; 
+
+        window.onload = () => {
+            document.getElementById('loader').style.opacity = '0';
+            setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+            displayProducts(products);
+        };
+
+        function displayProducts(items) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = items.map(p => `
+                <div class="product-card">
+                    ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}
+                    <img src="${p.images[0]}" class="product-img">
+                    <div class="product-info">
+                        <h3>${p.name}</h3>
+                        <div class="product-price">DH ${p.price}</div>
+                        <button class="btn-buy" onclick="openProduct(${p.id})">تسوق الآن</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openProduct(id) {
+            currentProduct = products.find(x => x.id === id);
+            selectedSize = ""; 
+            currentSlide = 0;
+            
+            document.getElementById('custName').value = "";
+            document.getElementById('custCity').value = "";
+            document.getElementById('custPhone').value = "";
+            document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('selected'));
+            
+            const slidesContainer = document.getElementById('slides');
+            const dotsContainer = document.getElementById('sliderDots');
+            
+            slidesContainer.innerHTML = currentProduct.images.map(img => `<img src="${img}" class="slide-img">`).join('');
+            dotsContainer.innerHTML = currentProduct.images.map((_, index) => `<div class="dot ${index === 0 ? 'active' : ''}" onclick="goToSlide(${index})"></div>`).join('');
+            
+            updateSlidePosition();
+            document.getElementById('modalTitle').innerText = currentProduct.name;
+            // عرض النبذة في المكان المخصص
+            document.getElementById('modalDescription').innerText = currentProduct.description;
+            document.getElementById('modalPrice').innerHTML = `<b style="color:#D4AF37; font-size:1.4rem;">الثمن: DH ${currentProduct.price}</b>`;
+            
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlidePosition();
+        }
+
+        function updateSlidePosition() {
+            const slides = document.getElementById('slides');
+            const dots = document.querySelectorAll('.dot');
+            slides.style.transform = `translateX(${currentSlide * 100}%)`;
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+
+        function selectSize(btn) {
+            document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedSize = btn.innerText;
+        }
+
+        function sendOrder() {
+            const name = document.getElementById('custName').value.trim();
+            const city = document.getElementById('custCity').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+
+            if (!selectedSize) { alert("المرجو اختيار المقاس! 📏"); return; }
+            if (!name || !city || !phone) { alert("المرجو ملء جميع المعلومات! 📝"); return; }
+
+            const message = encodeURIComponent(
+                `🌟 *طلب شراء جديد - Rofix Shop* 🌟\n\n` +
+                `📦 *تفاصيل المنتج:*\n` +
+                `🏷️ المنتج: ${currentProduct.name}\n` +
+                `📏 المقاس: ${selectedSize}\n` +
+                `💰 الثمن: DH ${currentProduct.price}\n\n` +
+                `👤 *معلومات الزبون:*\n` +
+                `📝 الاسم الكامل: ${name}\n` +
+                `📍 المدينة: ${city}\n` +
+                `📞 رقم الهاتف: ${phone}\n\n` +
+                `✨ أريد تأكيد طلبي وشكراً!`
+            );
+
+            window.open(`https://wa.me/${PHONE_NUMBER}?text=${message}`, '_blank');
+        }
+
+        document.getElementById('closeModal').onclick = () => document.getElementById('productModal').classList.remove('active');
+        const closeSidebar = () => { document.getElementById('sidebar').classList.remove('active'); document.getElementById('overlay').classList.remove('active'); };
+        document.getElementById('openSidebar').onclick = () => { document.getElementById('sidebar').classList.add('active'); document.getElementById('overlay').classList.add('active'); };
+        document.getElementById('overlay').onclick = closeSidebar;
+
+        document.getElementById('searchInput').oninput = (e) => {
+            const val = e.target.value.toLowerCase();
+            const filtered = products.filter(p => p.name.includes(val));
+            displayProducts(filtered);
+        };
+    </script>
+</body>
+</html>
